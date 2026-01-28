@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photo Cropper Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Cropper.js for convenient visual cropping -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+    <style>
+        .cropper-container {
+            max-height: 500px;
+            background-color: #f3f4f6;
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+        img {
+            max-width: 100%;
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen flex items-center justify-center p-4">
+
+    <div class="bg-white p-6 rounded-2xl shadow-xl w-full max-w-3xl">
+        <header class="mb-6 text-center">
+            <h1 class="text-2xl font-bold text-slate-800">Photo Cropper</h1>
+            <p class="text-slate-500 text-sm">Select a file, adjust the area, and download the result</p>
+        </header>
+
+        <div class="space-y-6">
+            <!-- Upload Section -->
+            <div class="flex items-center justify-center w-full">
+                <label for="upload" class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-slate-300 rounded-lg cursor-pointer bg-slate-50 hover:bg-slate-100 transition-colors">
+                    <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                        <svg class="w-8 h-8 mb-4 text-slate-500" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 16"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 13h3a3 3 0 0 0 0-6h-.025A5.56 5.56 0 0 0 16 6.5 5.5 5.5 0 0 0 5.207 5.021C5.137 5.017 5.071 5 5 5a4 4 0 0 0 0 8h2.167M10 15V6m0 0L8 8m2-2 2 2"/></svg>
+                        <p class="mb-2 text-sm text-slate-500"><span class="font-semibold">Click to upload</span> or drag and drop</p>
+                    </div>
+                    <input id="upload" type="file" class="hidden" accept="image/*" />
+                </label>
+            </div>
+
+            <!-- Preview and Editor Area -->
+            <div id="editor-container" class="hidden">
+                <div class="cropper-container">
+                    <img id="image-to-crop" src="">
+                </div>
+
+                <!-- Size Settings -->
+                <div class="grid grid-cols-2 gap-4 mt-6">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Width (px)</label>
+                        <input type="number" id="width" value="1280" class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Height (px)</label>
+                        <input type="number" id="height" value="720" class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                </div>
+
+                <div class="flex gap-3 mt-6">
+                    <button id="set-ratio" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold py-3 rounded-xl transition-all">
+                        Apply Ratio
+                    </button>
+                    <button id="download" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl shadow-lg shadow-blue-200 transition-all flex items-center justify-center gap-2">
+                        <span>Download Result</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const upload = document.getElementById('upload');
+        const image = document.getElementById('image-to-crop');
+        const editorContainer = document.getElementById('editor-container');
+        const widthInput = document.getElementById('width');
+        const heightInput = document.getElementById('height');
+        const setRatioBtn = document.getElementById('set-ratio');
+        const downloadBtn = document.getElementById('download');
+
+        let cropper;
+
+        // Initialize or update cropper
+        function initCropper() {
+            if (cropper) cropper.destroy();
+            
+            const w = parseInt(widthInput.value) || 1280;
+            const h = parseInt(heightInput.value) || 720;
+            
+            cropper = new Cropper(image, {
+                aspectRatio: w / h,
+                viewMode: 1,
+                dragMode: 'move',
+                autoCropArea: 1,
+                restore: false,
+                guides: true,
+                center: true,
+                highlight: false,
+                cropBoxMovable: true,
+                cropBoxResizable: true,
+                toggleDragModeOnDblclick: false,
+            });
+        }
+
+        // File upload handling
+        upload.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                image.src = event.target.result;
+                editorContainer.classList.remove('hidden');
+                initCropper();
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // Update aspect ratio
+        setRatioBtn.addEventListener('click', () => {
+            if (cropper) initCropper();
+        });
+
+        // Processing and downloading
+        downloadBtn.addEventListener('click', () => {
+            if (!cropper) return;
+
+            const w = parseInt(widthInput.value) || 1280;
+            const h = parseInt(heightInput.value) || 720;
+
+            // Generate final canvas with desired dimensions
+            const canvas = cropper.getCroppedCanvas({
+                width: w,
+                height: h,
+                imageSmoothingEnabled: true,
+                imageSmoothingQuality: 'high',
+            });
+
+            // Download trigger
+            canvas.toBlob((blob) => {
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.download = `cropped-${w}x${h}.png`;
+                link.href = url;
+                link.click();
+                URL.revokeObjectURL(url);
+            }, 'image/png');
+        });
+    </script>
+</body>
+</html>
