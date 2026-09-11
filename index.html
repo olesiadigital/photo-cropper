@@ -391,10 +391,10 @@
     document.addEventListener('keydown', (ev)=>{ if (ev.key === 'Escape') clearSelection(); });
 
     // экспорт PNG (автоскачивание + видимая ссылка и превью)
-    document.getElementById('downloadPng').onclick = () => {
+    document.getElementById('downloadPng').onclick = async () => {
       const dataURL = canvasDataURL();
       showExportUI(dataURL);
-      window.parent.reportUsageExport?.();
+      await window.parent.reportUsageExport?.();
 
       const ua = navigator.userAgent;
       const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -934,7 +934,7 @@ b`, { left:120, top:120, fontSize:pxFromPt(70), fontFamily: currentFontFamily(),
 
       const dataURL = canvasDataURL();
       showExportUI(dataURL);
-      window.parent.reportUsageExport?.();
+      await window.parent.reportUsageExport?.();
 
       // Try auto-download except on iOS/Safari
       const ua = navigator.userAgent;
@@ -1296,7 +1296,7 @@ function renderTextControls(){ textWrap.innerHTML=''; state.texts.forEach(t=>{ c
 
 // Download (hide safe zone while exporting)
 const dl=document.getElementById('download');
-dl.addEventListener('click', ()=>{ state.exporting=true; draw(); const url=cvs.toDataURL('image/png'); state.exporting=false; draw(); const a=document.createElement('a'); a.download='preview_1200x770.png'; a.href=url; a.click(); window.parent.reportUsageExport?.(); });
+dl.addEventListener('click', async ()=>{ state.exporting=true; draw(); const url=cvs.toDataURL('image/png'); state.exporting=false; draw(); const a=document.createElement('a'); a.download='preview_1200x770.png'; a.href=url; a.click(); await window.parent.reportUsageExport?.(); });
 
 // Other previews
 const showBtn=document.getElementById('show-previews');
@@ -1332,16 +1332,23 @@ initSlots(state.layout); initDividers(state.layout); renderUploadInputs(); rende
   </template>
 
   <script>
-    window.reportUsageExport = function () {
-      void fetch('https://tools.thesoul.io/api/usage', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-service-key': 'usg_57abad0f07ed43a09fd314c274911f1f'
-        },
-        body: JSON.stringify({ action: 'export' }),
-        keepalive: true
-      }).catch(function () {});
+    window.reportUsageExport = async function () {
+      try {
+        const response = await fetch('https://tools.thesoul.io/api/usage', {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            'x-service-key': 'usg_57abad0f07ed43a09fd314c274911f1f'
+          },
+          body: JSON.stringify({ action: 'export' })
+        });
+
+        if (!response.ok) {
+          console.error('Usage reporting failed:', response.status);
+        }
+      } catch (error) {
+        console.error('Usage reporting error:', error);
+      }
     };
 
     const tabs=[['t630','p630','f630','tpl-630'],['t770','p770','f770','tpl-770'],['tcol','pcol','fcol','tpl-col']];
