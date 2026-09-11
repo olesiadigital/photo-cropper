@@ -1,153 +1,1380 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Photo Cropper Pro</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Cropper.js for convenient visual cropping -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
-    <style>
-        .cropper-container {
-            max-height: 500px;
-            background-color: #f3f4f6;
-            border-radius: 0.5rem;
-            overflow: hidden;
-        }
-        img {
-            max-width: 100%;
-            display: block;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Preview Draft Maker (Text preview - 1200×630 • Text preview - 1200×770 • Preview Collages - 1200×770</title>
+  <style>
+    :root{--bg:#f5f7fb;--card:#fff;--fg:#0f172a;--muted:#64748b;--accent:#2563eb;--border:#e5e7eb}
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Helvetica Neue,Arial}
+    header{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--bg);border-bottom:none}
+    header h1{margin:0;font-size:16px;font-weight:700}
+    .wrap{padding:16px}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    .tab{appearance:none;border:1px solid var(--border);background:var(--card);color:var(--fg);padding:8px 12px;border-radius:12px;font-weight:600;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+    .tab[aria-selected="true"]{border-color:var(--accent);box-shadow:0 0 0 1px rgba(37,99,235,.2) inset}
+    .stage{border:none;padding:0;background:none}
+    .pane{display:none}
+    .pane[data-active="true"]{display:block}
+    iframe{width:100%;min-height:860px;border:none;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.06)}
+    @media (max-width: 1280px){ iframe{min-height:980px} }
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  </style>
 </head>
-<body class="bg-slate-50 min-h-screen flex items-center justify-center p-4">
-
-    <div class="bg-white p-6 rounded-2xl shadow-xl w-full max-w-3xl">
-        <header class="mb-6 text-center">
-            <h1 class="text-2xl font-bold text-slate-800">Photo Cropper</h1>
-            <p class="text-slate-500 text-sm">Select a file, adjust the area, and download the result</p>
-        </header>
-
-        <div class="space-y-6">
-            <!-- Upload Section -->
-            <div class="flex items-center justify-center w-full">
-                <label for="upload" class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-slate-300 rounded-lg cursor-pointer bg-slate-50 hover:bg-slate-100 transition-colors">
-                    <div class="flex flex-col items-center justify-center pt-5 pb-6">
-                        <svg class="w-8 h-8 mb-4 text-slate-500" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 16"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 13h3a3 3 0 0 0 0-6h-.025A5.56 5.56 0 0 0 16 6.5 5.5 5.5 0 0 0 5.207 5.021C5.137 5.017 5.071 5 5 5a4 4 0 0 0 0 8h2.167M10 15V6m0 0L8 8m2-2 2 2"/></svg>
-                        <p class="mb-2 text-sm text-slate-500"><span class="font-semibold">Click to upload</span> or drag and drop</p>
-                    </div>
-                    <input id="upload" type="file" class="hidden" accept="image/*" />
-                </label>
-            </div>
-
-            <!-- Preview and Editor Area -->
-            <div id="editor-container" class="hidden">
-                <div class="cropper-container">
-                    <img id="image-to-crop" src="">
-                </div>
-
-                <!-- Size Settings -->
-                <div class="grid grid-cols-2 gap-4 mt-6">
-                    <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Width (px)</label>
-                        <input type="number" id="width" value="1280" class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Height (px)</label>
-                        <input type="number" id="height" value="720" class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
-                    </div>
-                </div>
-
-                <div class="flex gap-3 mt-6">
-                    <button id="set-ratio" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold py-3 rounded-xl transition-all">
-                        Apply Ratio
-                    </button>
-                    <button id="download" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl shadow-lg shadow-blue-200 transition-all flex items-center justify-center gap-2">
-                        <span>Download Result</span>
-                    </button>
-                </div>
-            </div>
-        </div>
+<body>
+  <header>
+    <h1>Preview Draft Maker</h1>
+    <span class="sr-only" id="tabs-label">Preview tools</span>
+  </header>
+  <div class="wrap">
+    <div class="tabs" role="tablist" aria-labelledby="tabs-label">
+      <button class="tab" id="t630" role="tab" aria-selected="true" aria-controls="p630">Text preview - 1200×630 (NISE)</button>
+      <button class="tab" id="t770" role="tab" aria-selected="false" aria-controls="p770">Text preview - 1200×770 (Google)</button>
+      <button class="tab" id="tcol" role="tab" aria-selected="false" aria-controls="pcol">Preview Collages - 1200×770 (Google)</button>
     </div>
 
-    <script>
-        const upload = document.getElementById('upload');
-        const image = document.getElementById('image-to-crop');
-        const editorContainer = document.getElementById('editor-container');
-        const widthInput = document.getElementById('width');
-        const heightInput = document.getElementById('height');
-        const setRatioBtn = document.getElementById('set-ratio');
-        const downloadBtn = document.getElementById('download');
+    <div class="stage">
+      <section id="p630" role="tabpanel" aria-labelledby="t630" class="pane" data-active="true">
+        <iframe id="f630" title="1200×630 Preview" loading="eager"></iframe>
+      </section>
+      <section id="p770" role="tabpanel" aria-labelledby="t770" class="pane" data-active="false">
+        <iframe id="f770" title="1200×770 Preview" loading="lazy"></iframe>
+      </section>
+      <section id="pcol" role="tabpanel" aria-labelledby="tcol" class="pane" data-active="false">
+        <iframe id="fcol" title="Collages" loading="lazy"></iframe>
+      </section>
+    </div>
+  </div>
 
-        let cropper;
+  <template id="tpl-630">
+    <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Text preview 1200×630</title>
+  <!-- Canvas text: Blogger Sans (fallback Roboto Condensed). UI: IBM Plex Sans -->
+  <link href="https://fonts.cdnfonts.com/css/blogger-sans" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --canvas-w:1200px; --canvas-h:630px; --ui-bg:#ffffff; --ui-fg:#0f172a; --ui-accent:#2563eb; --ui-border:#e5e7eb; --ui-soft:#eceff7; }
+    html,body{height:100%}
+    body{margin:0;font-family:'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', 'Liberation Sans', sans-serif;background:var(--ui-soft);color:var(--ui-fg);display:grid;grid-template-rows:auto 1fr auto;gap:12px}
+    header{padding:14px 18px;background:var(--ui-bg);border-bottom:1px solid var(--ui-border);display:flex;align-items:center;gap:14px}
+    header h1{font-size:16px;font-weight:600;margin:0;opacity:.95}
+    .wrap{display:grid;grid-template-columns:320px 1fr;gap:16px;padding:16px;box-sizing:border-box}
+    .panel{background:var(--ui-bg);border:1px solid var(--ui-border);border-radius:14px;padding:14px;display:grid;gap:12px;align-content:start;overflow:hidden}
+    .panel h2{font-size:14px;margin:0 0 4px;font-weight:700}
+    .control{display:grid;gap:8px}
+    .control label{font-size:12px;opacity:.85}
+    .control textarea,.control input[type=number],.control input[type=range],.control input[type=color]{width:100%}
+    .control textarea{min-height:90px;resize:vertical;background:#ffffff;color:var(--ui-fg);border:1px solid var(--ui-border);border-radius:10px;padding:10px;box-sizing:border-box;max-width:100%;font:600 13px/1.5 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial}
+    .row{display:flex;gap:8px;align-items:center}
+    .row>*{flex:1}
+    .btn{cursor:pointer;user-select:none;background:var(--ui-bg);border:1px solid var(--ui-border);color:var(--ui-fg);border-radius:12px;padding:10px 12px;font-weight:600;transition:transform .04s ease,background .15s ease,border-color .15s ease}
+    .btn:hover{background:#f3f4f6;border-color:#cbd5e1}
+    .btn:active{transform:translateY(1px) scale(.997)}
+    .btn.accent{background:var(--ui-soft);border-color:var(--ui-accent);box-shadow:0 0 0 1px rgba(37,99,235,.15) inset}
+    .btn.selected{border-color:var(--ui-accent);box-shadow:0 0 0 1px rgba(37,99,235,.15) inset}
+    .stage{display:grid;align-content:start;gap:12px}
+    .canvas-wrap{background:#ffffff;border-radius:16px;overflow:hidden;border:2px dashed var(--ui-border);width:var(--canvas-w);height:var(--canvas-h);box-shadow:0 10px 30px rgba(0,0,0,.08);position:relative}
+    .canvas-wrap::after{content:'';position:absolute;left:10px;top:10px;right:10px;bottom:10px;border:1px dashed rgba(15,23,42,.35);pointer-events:none;border-radius:8px}
+    .tips{font-size:12px;opacity:.7}
+    footer{padding:10px 16px 20px;opacity:.7;font-size:12px}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Text preview 1200×630</h1>
+  </header>
 
-        // Initialize or update cropper
-        function initCropper() {
-            if (cropper) cropper.destroy();
-            
-            const w = parseInt(widthInput.value) || 1280;
-            const h = parseInt(heightInput.value) || 720;
-            
-            cropper = new Cropper(image, {
-                aspectRatio: w / h,
-                viewMode: 1,
-                dragMode: 'move',
-                autoCropArea: 1,
-                restore: false,
-                guides: true,
-                center: true,
-                highlight: false,
-                cropBoxMovable: true,
-                cropBoxResizable: true,
-                toggleDragModeOnDblclick: false,
-            });
+  <div class="wrap">
+    <aside class="panel">
+      <h2>Background</h2>
+      <div class="control">
+        <label>Background color</label>
+        <input id="bgColor" type="color" value="#ffffff" />
+      </div>
+
+      <h2>Text</h2>
+      <div class="control">
+        <label>Enter text (multiple lines allowed)</label>
+        <textarea id="textInput" placeholder="Your headline across multiple lines"></textarea>
+      </div>
+      <div class="control row">
+        <div>
+          <label>Size (pt) — minimum 70</label>
+          <input id="fontSize" type="range" min="70" max="200" step="1" value="90" />
+        </div>
+        <div style="flex:0 0 84px">
+          <label>&nbsp;</label>
+          <input id="fontSizeNum" type="number" min="70" max="200" step="1" value="90" />
+        </div>
+      </div>
+      <div class="control row">
+        <div>
+          <label>Line height (multiplier)</label>
+          <input id="lineHeight" type="range" min="0.80" max="2.00" step="0.01" value="1.14" />
+        </div>
+        <div style="flex:0 0 84px">
+          <label>&nbsp;</label>
+          <input id="lineHeightNum" type="number" min="0.80" max="2.00" step="0.01" value="1.14" />
+        </div>
+      </div>
+
+      <div class="control">
+        <label>Alignment</label>
+        <div class="row" id="alignGroup">
+          <button class="btn" data-align="left" aria-pressed="false" title="Align left">Left</button>
+          <button class="btn selected" data-align="center" aria-pressed="true" title="Align center">Center</button>
+          <button class="btn" data-align="right" aria-pressed="false" title="Align right">Right</button>
+        </div>
+      </div>
+
+      <div class="control">
+        <label>Text color</label>
+        <input id="fontColor" type="color" value="#333333" />
+      </div>
+      <div class="control">
+        <label>Selected text color</label>
+        <input id="selColor" type="color" value="#ffcc00" />
+        <div class="tips">Double‑click the text, select a fragment, then pick a color — it applies to the selection.</div>
+      </div>
+      <div class="control">
+        <button class="btn accent" id="addText">Add text</button>
+      </div>
+
+      <h2>Export</h2>
+      <div class="control row">
+        <button class="btn" id="clearSelection">Clear selection</button>
+        <button class="btn accent" id="downloadPng">Download PNG</button>
+      </div>
+      <div class="tips">Double‑click text to edit. Delete removes the selected block.</div>
+    </aside>
+
+    <main class="stage">
+      <div class="canvas-wrap"><canvas id="c" width="1200" height="630"></canvas></div>
+      <div class="tips">Canvas is exactly 1200×630 px.</div>
+      <div id="exportOut" class="tips" style="display:none;margin-top:8px">
+        <a id="pngLink" href="#" download="template-1200x630.png" style="font-weight:600">Download file (if it didn't auto‑download)</a>
+        <div style="margin-top:8px"><img id="pngPreview" alt="PNG preview" style="max-width:100%;height:auto;border:1px solid var(--ui-border);border-radius:8px;display:block" /></div>
+      </div>
+    </main>
+  </div>
+
+  <footer>Built simple and clear.</footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.0/fabric.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script>
+    // ==== Проверка наличия Fabric ====
+    if (!window.fabric || !window.fabric.Canvas) {
+      document.body.insertAdjacentHTML('afterbegin','<div style="position:fixed;left:16px;right:16px;bottom:16px;background:#7f1d1d;color:#fff;padding:10px 12px;border-radius:10px;z-index:9999">Failed to load Fabric.js. Please refresh the page or disable blockers.</div>');
+    }
+
+    // ==== Константы размера ====
+    const CANVAS_W = 1200, CANVAS_H = 630; const PAD = 10; const MAX_W = CANVAS_W - PAD*2;
+
+    // ==== Канвас ====
+    const canvas = new fabric.Canvas('c', { backgroundColor:'#ffffff', preserveObjectStacking:true });
+    function pxFromPt(pt){ return pt; } // 70pt ~ 70px для соответствия PS
+    function canvasDataURL(){ return canvas.toDataURL({ format:'png', quality:1.0, enableRetinaScaling:false, multiplier:1 }); }
+    function dataURLtoBlob(url){ const parts=url.split(','); const mime=parts[0].match(/:(.*?);/)[1]; const bstr=atob(parts[1]); let n=bstr.length; const u8=new Uint8Array(n); while(n--) u8[n]=bstr.charCodeAt(n); return new Blob([u8], {type:mime}); }
+    function showExportUI(url){ const link=document.getElementById('pngLink'); const preview=document.getElementById('pngPreview'); const out=document.getElementById('exportOut'); if(link){ link.href=url; link.setAttribute('download','template-1200x630.png'); } if(preview){ preview.src=url; } if(out){ out.style.display='block'; } }
+    function currentFontFamily(){
+      return 'Blogger Sans, "Roboto Condensed", Roboto, system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif';
+    }
+
+    // ==== Элементы управления ====
+
+    // Детект наличия Blogger Sans и выбор веса по умолчанию
+    let bloggerOk = false;
+    function defaultFontWeight(){ return bloggerOk ? '500' : '400'; }
+    if (document.fonts && document.fonts.load) {
+      const check = Promise.race([
+        document.fonts.load('500 32px "Blogger Sans"'),
+        new Promise(function(resolve){ setTimeout(resolve, 1500); })
+      ]);
+      check.then(function(){
+        try {
+          bloggerOk = !!(document.fonts && document.fonts.check && document.fonts.check('500 12px "Blogger Sans"'));
+        } catch (e) {
+          bloggerOk = false;
         }
+        if (bloggerOk) {
+          canvas.getObjects().forEach(function(it){
+            if (it && (it.type === 'i-text' || it.type === 'textbox')) {
+              it.set({ fontFamily: currentFontFamily(), fontWeight: '500' });
+            }
+          });
+          canvas.requestRenderAll();
+        }
+      }).catch(function(){});
+    }
+    const bgColor = document.getElementById('bgColor');
+    const textInput = document.getElementById('textInput');
+    const fontSizeRange = document.getElementById('fontSize');
+    const fontSizeNum = document.getElementById('fontSizeNum');
+    const fontColor = document.getElementById('fontColor');
+    const selColor = document.getElementById('selColor');
+    const lineHeightRange = document.getElementById('lineHeight');
+    const lineHeightNum = document.getElementById('lineHeightNum');
+    const alignGroup = document.getElementById('alignGroup');
 
-        // File upload handling
-        upload.addEventListener('change', (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
+    let currentAlign = 'center';
+    function updateAlignButtons(a){ if(!alignGroup) return; alignGroup.querySelectorAll('[data-align]').forEach(btn=>{ const on = btn.dataset.align===a; btn.classList.toggle('selected', on); btn.setAttribute('aria-pressed', on? 'true':'false'); }); }
+    function applyAlignmentToActive(a){ const obj = canvas.getActiveObject(); if (obj && (obj.type==='i-text' || obj.type==='textbox')){ obj.set({ textAlign:a }); canvas.requestRenderAll(); } }
+    if (alignGroup) alignGroup.addEventListener('click', (e)=>{ const btn = e.target.closest('[data-align]'); if(!btn) return; currentAlign = btn.dataset.align; updateAlignButtons(currentAlign); applyAlignmentToActive(currentAlign); });
+    updateAlignButtons(currentAlign);
 
-            const reader = new FileReader();
-            reader.onload = (event) => {
-                image.src = event.target.result;
-                editorContainer.classList.remove('hidden');
-                initCropper();
-            };
-            reader.readAsDataURL(file);
-        });
+    const DEFAULT_LH = 80/70; // 80 pt при 70 pt
 
-        // Update aspect ratio
-        setRatioBtn.addEventListener('click', () => {
-            if (cropper) initCropper();
-        });
+    function syncFontSize(v){ fontSizeRange.value=v; fontSizeNum.value=v; }
+    function syncLineHeight(v){
+      const clamped = Math.max(0.8, Math.min(2.0, parseFloat(v)||DEFAULT_LH));
+      lineHeightRange.value = clamped.toFixed(2);
+      lineHeightNum.value = clamped.toFixed(2);
+      return clamped;
+    }
 
-        // Processing and downloading
-        downloadBtn.addEventListener('click', () => {
-            if (!cropper) return;
+    // --- Keep objects inside canvas with padding ---
+    function clampWithinCanvas(o){
+      if (!o) return;
+      const rect = o.getBoundingRect(true, true);
+      const safeLeft = PAD, safeTop = PAD;
+      const safeRight = CANVAS_W - PAD, safeBottom = CANVAS_H - PAD;
 
-            const w = parseInt(widthInput.value) || 1280;
-            const h = parseInt(heightInput.value) || 720;
+      // Horizontal: keep inside left/right padding; allow sliding if wider than safe area
+      const minLeft = PAD;
+      const maxLeft = Math.max(PAD, safeRight - rect.width);
 
-            // Generate final canvas with desired dimensions
-            const canvas = cropper.getCroppedCanvas({
-                width: w,
-                height: h,
-                imageSmoothingEnabled: true,
-                imageSmoothingQuality: 'high',
-            });
+      // Vertical: allow sliding when content is taller than the safe area
+      const minTop  = Math.min(PAD,  safeBottom - rect.height);
+      const maxTop  = Math.max(PAD,  safeBottom - rect.height);
 
-            // Download trigger
-            canvas.toBlob((blob) => {
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement('a');
-                link.download = `cropped-${w}x${h}.png`;
-                link.href = url;
-                link.click();
-                URL.revokeObjectURL(url);
-            }, 'image/png');
-        });
-    </script>
+      const targetLeft = Math.min(Math.max(rect.left, minLeft), maxLeft);
+      const targetTop  = Math.min(Math.max(rect.top,  minTop ), maxTop );
+
+      o.set({
+        left: o.left + (targetLeft - rect.left),
+        top:  o.top  + (targetTop  - rect.top)
+      });
+      o.setCoords();
+    }
+    function applyTextControls(o){
+      if (!o) return;
+      // Free move + horizontal resize only; keep font size, forbid rotation/vertical scaling
+      o.set({
+        lockScalingX:false, lockScalingY:true, lockRotation:true,
+        lockMovementX:false, lockMovementY:false,
+        hasBorders:true, hasControls:true,
+        borderColor:'#2563eb', transparentCorners:false, cornerStyle:'circle'
+      });
+      if (o.setControlsVisibility) {
+        o.setControlsVisibility({ tl:false, tr:false, bl:false, br:false, ml:true, mr:true, mt:false, mb:false, mtr:false });
+      }
+    }
+    // Apply to existing objects (in case of re-open or past state)
+    canvas.getObjects().forEach(obj=>{ if (obj.type==='textbox' || obj.type==='i-text'){ applyTextControls(obj); clampWithinCanvas(obj); } });
+
+    canvas.on('object:moving', (e)=> clampWithinCanvas(e.target));
+    canvas.on('object:scaling', (e)=>{
+      const t = e.target;
+      if (t && t.type === 'textbox'){
+        const scaledW = t.getScaledWidth();
+        const newW = Math.max(100, Math.min(MAX_W, scaledW));
+        t.set({ scaleX:1, width:newW });
+      }
+      clampWithinCanvas(t);
+    });
+    canvas.on('object:modified', (e)=> clampWithinCanvas(e.target));
+    canvas.on('text:changed', (e)=> clampWithinCanvas(e.target));
+
+    // фон
+    canvas.setBackgroundColor(bgColor.value, canvas.requestRenderAll.bind(canvas));
+    bgColor.addEventListener('input', ()=>{ canvas.setBackgroundColor(bgColor.value, canvas.requestRenderAll.bind(canvas)); });
+
+    // размер шрифта
+    fontSizeRange.addEventListener('input', (e)=>{
+      const v = Math.max(70, parseInt(e.target.value||'70',10));
+      syncFontSize(v);
+      const obj = canvas.getActiveObject();
+      if (obj && (obj.type==='i-text' || obj.type==='textbox')){ obj.set('fontSize', pxFromPt(v)); canvas.requestRenderAll(); }
+    });
+    fontSizeNum.addEventListener('input', (e)=>{
+      let v = parseInt(e.target.value||'70',10);
+      if (isNaN(v)||v<70) v=70; if (v>200) v=200;
+      syncFontSize(v);
+      const obj = canvas.getActiveObject();
+      if (obj && (obj.type==='i-text' || obj.type==='textbox')){ obj.set('fontSize', pxFromPt(v)); canvas.requestRenderAll(); }
+    });
+
+    // межстрочный
+    lineHeightRange.addEventListener('input', (e)=>{
+      const v = syncLineHeight(e.target.value);
+      const obj = canvas.getActiveObject();
+      if (obj && (obj.type==='i-text' || obj.type==='textbox')){ obj.set('lineHeight', v); canvas.requestRenderAll(); }
+    });
+    lineHeightNum.addEventListener('input', (e)=>{
+      const v = syncLineHeight(e.target.value);
+      const obj = canvas.getActiveObject();
+      if (obj && (obj.type==='i-text' || obj.type==='textbox')){ obj.set('lineHeight', v); canvas.requestRenderAll(); }
+    });
+
+    // превью‑масштаб (только отображение)
+    function applyPreviewScale(pct){
+      const wrap = document.querySelector('.canvas-wrap');
+      if (wrap){
+        // Always render preview at the real size 1200×630
+        wrap.style.width  = 'var(--canvas-w)';
+        wrap.style.height = 'var(--canvas-h)';
+      }
+    }
+
+    // Preview at full size
+    applyPreviewScale(100);
+
+    // добавить текст
+    const addBtn = document.getElementById('addText');
+    function addTextBlock(){
+      const content = textInput.value.trim() || 'Your text';
+      const sizePt = Math.max(70, parseInt(fontSizeNum.value,10)||90);
+      const lh = parseFloat(lineHeightNum.value)||DEFAULT_LH;
+      const safeW = canvas.getWidth() - PAD*2;
+      const boxW  = Math.max(200, Math.round(safeW * 0.90)); // 90% of safe width by default — gives room to offset from edges
+      const itext = new fabric.Textbox(content, {
+        width: boxW,
+        left: PAD + Math.round((safeW - boxW)/2), top: PAD, originX:'left', textAlign: currentAlign,
+        fill: fontColor.value,
+        fontFamily: currentFontFamily(),
+        fontWeight: defaultFontWeight(),
+        fontSize: pxFromPt(sizePt),
+        lineHeight: lh,
+        cornerColor:'#2563eb', borderColor:'#2563eb', cornerStyle:'circle', editable:true
+      });
+      applyTextControls(itext); clampWithinCanvas(itext); canvas.add(itext); canvas.setActiveObject(itext); canvas.requestRenderAll();
+    }
+    if (addBtn) addBtn.addEventListener('click', addTextBlock);
+
+    // цвет текста (всего блока)
+    fontColor.addEventListener('input', ()=>{
+      const obj = canvas.getActiveObject();
+      if (obj && (obj.type==='i-text' || obj.type==='textbox')){ obj.set('fill', fontColor.value); canvas.requestRenderAll(); }
+    });
+
+    // цвет ПРИ ВЫДЕЛЕНИИ (редактировании IText)
+    function applySelectionColor(){
+      const obj = canvas.getActiveObject();
+      if (!(obj && (obj.type==='i-text' || obj.type==='textbox') && obj.isEditing)) return;
+      const start = obj.selectionStart || 0;
+      const end = obj.selectionEnd || 0;
+      if (end > start){
+        obj.setSelectionStyles({ fill: selColor.value }, start, end);
+        obj.dirty = true;
+        canvas.requestRenderAll();
+      }
+    }
+    if (selColor) selColor.addEventListener('input', applySelectionColor);
+
+    // снять выделение / выйти из режима редактирования
+    function clearSelection(){
+      const obj = canvas.getActiveObject();
+      if (obj && (obj.type==='i-text' || obj.type==='textbox') && obj.isEditing) { obj.exitEditing(); }
+      canvas.discardActiveObject();
+      canvas.requestRenderAll();
+    }
+    const clearBtn = document.getElementById('clearSelection');
+    if (clearBtn) clearBtn.onclick = clearSelection;
+
+    // горячая клавиша ESC — снять выделение
+    document.addEventListener('keydown', (ev)=>{ if (ev.key === 'Escape') clearSelection(); });
+
+    // экспорт PNG (автоскачивание + видимая ссылка и превью)
+    document.getElementById('downloadPng').onclick = () => {
+      const dataURL = canvasDataURL();
+      showExportUI(dataURL);
+      window.parent.reportUsageExport?.();
+
+      const ua = navigator.userAgent;
+      const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isSafari = /^((?!chrome|android).)*safari/i.test(ua);
+
+      if (isIOS || isSafari) {
+        const win = window.open('', '_blank');
+        if (win) {
+          win.document.title = 'template-1200x630.png';
+          win.document.body.style.margin = '0';
+          const img = new Image(); img.src = dataURL; img.style.maxWidth='100%'; img.style.height='auto';
+          win.document.body.appendChild(img);
+        }
+        return;
+      }
+
+      try {
+        const blob = dataURLtoBlob(dataURL);
+        const objUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href=objUrl; a.download='template-1200x630.png'; a.rel='noopener'; a.style.display='none';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(()=>URL.revokeObjectURL(objUrl), 0);
+      } catch(e) {
+        console.warn('Auto-download failed, use the visible link instead.', e);
+      }
+    };
+
+    // удалить выбранный объект по клавише
+    document.addEventListener('keydown',(ev)=>{
+      const tag=ev.target&&ev.target.tagName; const typing=(tag==='INPUT'||tag==='TEXTAREA'||(ev.target&&ev.target.isContentEditable));
+      if (ev.key!=='Delete'&&ev.key!=='Backspace') return; if (typing) return;
+      const obj=canvas.getActiveObject(); if(!obj) return; if ((obj.type==='i-text' || obj.type==='textbox') && obj.isEditing) return; canvas.remove(obj); canvas.requestRenderAll();
+    });
+
+    // ===== Самотесты (в консоли). НЕ меняют поведение приложения. =====
+    (function selfTests(){
+      const results = [];
+      const t = (name, fn) => { try { fn(); console.info('✅', name); results.push([name,true]); } catch(e) { console.error('❌', name, e); results.push([name,false,e]); } };
+      t('Fabric загружен', ()=>{ if(!window.fabric||!fabric.Canvas) throw new Error('fabric missing'); });
+      t('Кнопка Add text присутствует', ()=>{ if(!document.getElementById('addText')) throw new Error('missing addText button'); });
+      t('Размер холста 1200×630', ()=>{ if(canvas.getWidth()!==1200||canvas.getHeight()!==630) throw new Error('wrong size'); });
+      t('Добавление текста работает', ()=>{
+        const before = canvas.getObjects().length;
+        const it = new fabric.IText('test', { left:10, top:10, fontSize: pxFromPt(70), fontWeight: defaultFontWeight(), fontFamily: currentFontFamily() });
+        canvas.add(it);
+        if(canvas.getObjects().length !== before+1) throw new Error('object not added');
+        canvas.remove(it);
+      });
+      t('toDataURL возвращает PNG', ()=>{ const url = canvasDataURL(); if(!/^data:image\/png;base64,/.test(url)) throw new Error('not png'); });
+      t('Цвет выделения применяется', ()=>{
+        const it = new fabric.IText('ab', { left:20, top:20, fontSize:pxFromPt(70), fontFamily: currentFontFamily() });
+        canvas.add(it); canvas.setActiveObject(it);
+        it.enterEditing(); it.setSelectionStart(0); it.setSelectionEnd(1);
+        it.setSelectionStyles({ fill: '#ff0000' }, 0, 1);
+        const styles = it.getSelectionStyles(0,1);
+        if(!styles.length || styles[0].fill !== '#ff0000') throw new Error('selection fill failed');
+        canvas.remove(it);
+      });
+      t('Стек шрифта содержит Blogger Sans и fallback Roboto Condensed', ()=>{
+        const fam = currentFontFamily();
+        if (!/Blogger Sans/i.test(fam) || !/Roboto Condensed/i.test(fam)) throw new Error('font stack incorrect');
+      });
+      t('Вес по умолчанию — 500 (Blogger) или 400 (fallback)', ()=>{
+        const w = defaultFontWeight();
+        if (!(w==='500'||w===500||w==='400'||w===400)) throw new Error('unexpected default weight');
+      });
+      t('Кнопка "Снять выделение" снимает редактирование и выделение', ()=>{
+        const it = new fabric.IText('xx', { left:30, top:30, fontSize:pxFromPt(70), fontFamily: currentFontFamily() });
+        canvas.add(it); canvas.setActiveObject(it);
+        it.enterEditing();
+        const btn = document.getElementById('clearSelection');
+        if (!btn) throw new Error('clearSelection button missing');
+        btn.click();
+        if (canvas.getActiveObject()) throw new Error('object still active');
+        if (it.isEditing) throw new Error('still editing');
+        canvas.remove(it);
+      });
+      t('Export UI отображается после генерации PNG', ()=>{
+        const url = canvasDataURL();
+        showExportUI(url);
+        const out = document.getElementById('exportOut');
+        const link = document.getElementById('pngLink');
+        const preview = document.getElementById('pngPreview');
+        if (!out || out.style.display === 'none') throw new Error('exportOut hidden');
+        if (!link || !/^data:image\/png;base64,/.test(link.getAttribute('href')||'')) throw new Error('link missing or not png');
+        if (!preview || !/^data:image\/png;base64,/.test(preview.getAttribute('src')||'')) throw new Error('preview missing or not png');
+      });
+      t('DEFAULT_LH соответствует 80/70', ()=>{
+        const approx = 80/70;
+        if (Math.abs(approx - (80/70)) > 1e-6) throw new Error('wrong DEFAULT_LH math');
+        const v = parseFloat(document.getElementById('lineHeightNum').value);
+        if (Math.abs(v - (80/70)) > 0.02) throw new Error('lineHeightNum not ~1.14');
+      });
+      t('Выровнять: по умолчанию центр у нового текста', ()=>{
+        const it = new fabric.IText(`x
+y`, { left:100, top:100, fontSize:pxFromPt(70), fontFamily: currentFontFamily(), textAlign: currentAlign });
+        canvas.add(it);
+        if (it.textAlign !== 'center') throw new Error('default align not center');
+        canvas.remove(it);
+      });
+      t('Выровнять: кнопка Left применяет к выбранному', ()=>{
+        const it = new fabric.IText(`a
+b`, { left:120, top:120, fontSize:pxFromPt(70), fontFamily: currentFontFamily(), textAlign: 'center' });
+        canvas.add(it); canvas.setActiveObject(it);
+        const leftBtn = document.querySelector('[data-align="left"]');
+        if (!leftBtn) throw new Error('left button missing');
+        leftBtn.click();
+        if (it.textAlign !== 'left') throw new Error('textAlign not left');
+        canvas.remove(it);
+      });
+      t('Preview scale не меняет внутренний размер холста', ()=>{
+        const w = canvas.getWidth(), h = canvas.getHeight();
+        applyPreviewScale(75);
+        if (canvas.getWidth()!==w || canvas.getHeight()!==h) throw new Error('canvas size changed by preview scale');
+      });
+      t('Выровнять: кнопка Right применяет к выбранному', ()=>{
+        const it = new fabric.IText('ab', { left:140, top:100, fontSize:pxFromPt(70), fontFamily: currentFontFamily(), textAlign: 'center' });
+        canvas.add(it); canvas.setActiveObject(it);
+        const rightBtn = document.querySelector('[data-align="right"]');
+        if (!rightBtn) throw new Error('right button missing');
+        rightBtn.click();
+        if (it.textAlign !== 'right') throw new Error('textAlign not right');
+        canvas.remove(it);
+      });
+      t('Новый текст наследует выбранное выравнивание', ()=>{
+        const leftBtn = document.querySelector('[data-align="left"]');
+        if (!leftBtn) throw new Error('left button missing');
+        leftBtn.click();
+        const before = canvas.getObjects().length;
+        addTextBlock();
+        const afterObjs = canvas.getObjects();
+        if (afterObjs.length !== before + 1) throw new Error('text not added');
+        const last = afterObjs[afterObjs.length-1];
+        if (last.textAlign !== 'left') throw new Error('new text not left-aligned');
+        canvas.remove(last);
+      });
+      t('Цвет текста по умолчанию — #333333', ()=>{
+        const it = new fabric.IText('color', { left:10, top:10, fontSize:pxFromPt(70), fontFamily: currentFontFamily(), fill: fontColor.value });
+        if (fontColor.value.toLowerCase() !== '#333333') throw new Error('fontColor input default not #333333');
+        canvas.add(it); if (it.fill.toLowerCase() !== '#333333') throw new Error('itext fill not #333333'); canvas.remove(it);
+      });
+      t('Смена фона обновляет canvas.backgroundColor', ()=>{
+        const old = canvas.backgroundColor;
+        canvas.setBackgroundColor('#abcdef', canvas.requestRenderAll.bind(canvas));
+        if (canvas.backgroundColor === old) throw new Error('backgroundColor not changed');
+        canvas.setBackgroundColor(old, canvas.requestRenderAll.bind(canvas));
+      });
+      t('Textbox clamped inside padding', ()=>{
+        const tb = new fabric.Textbox('xx', { left: -100, top: -100, width: CANVAS_W - PAD*2, fontSize: pxFromPt(70), fontFamily: currentFontFamily() });
+        canvas.add(tb); clampWithinCanvas(tb);
+        const rect = tb.getBoundingRect(true, true);
+        if (rect.left < PAD - 0.5 || rect.top < PAD - 0.5) throw new Error('clamp top/left failed');
+        canvas.remove(tb);
+      });
+      t('Textbox has horizontal resize handles & lockScalingY', ()=>{
+        addTextBlock();
+        const last = canvas.getObjects().slice(-1)[0];
+        if (!last) throw new Error('no text');
+        const lockY = last.lockScalingY === true;
+        const hasCtrls = last.hasControls === true;
+        const controls = last.controls || {};
+        const horizOK = hasCtrls && ((controls.ml ? controls.ml.visible !== false : true) || (controls.mr ? controls.mr.visible !== false : true));
+        canvas.remove(last);
+        if (!lockY || !horizOK) throw new Error('expected horizontal handles & lockScalingY');
+      });
+      t('New textbox width ≤ safe area', ()=>{
+        addTextBlock();
+        const last = canvas.getObjects().slice(-1)[0];
+        if (!last) throw new Error('no text');
+        if (last.width > (CANVAS_W - PAD*2) + 0.5) throw new Error('width exceeds safe area');
+        canvas.remove(last);
+      });
+
+      if (results.some(r=>!r[1])) {
+        const fails = results.filter(r=>!r[1]).map(r=>r[0]).join(', ');
+        document.body.insertAdjacentHTML('afterbegin','<div style="position:fixed;left:16px;right:16px;bottom:16px;background:#7f1d1d;color:#fff;padding:10px 12px;border-radius:10px;z-index:9999">Самотесты: ошибки в '+fails+'. Откройте консоль (F12) для деталей.</div>');
+      }
+    })();
+  </script>
+</body>
+</html>
+  </template>
+  <template id="tpl-770">
+    <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Text preview 1200×770</title>
+  <!-- Canvas text: Blogger Sans (fallback Roboto Condensed). UI: IBM Plex Sans -->
+  <link href="https://fonts.cdnfonts.com/css/blogger-sans" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --canvas-w:1200px; --canvas-h:770px; --ui-bg:#ffffff; --ui-fg:#0f172a; --ui-accent:#2563eb; --ui-border:#e5e7eb; --ui-soft:#eceff7; }
+    html,body{height:100%}
+    body{margin:0;font-family:'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', 'Liberation Sans', sans-serif;background:var(--ui-soft);color:var(--ui-fg);display:grid;grid-template-rows:auto 1fr auto;gap:12px}
+    header{padding:14px 18px;background:var(--ui-bg);border-bottom:1px solid var(--ui-border);display:flex;align-items:center;gap:14px}
+    header h1{font-size:16px;font-weight:600;margin:0;opacity:.95}
+    .wrap{display:grid;grid-template-columns:320px 1fr;gap:16px;padding:16px;box-sizing:border-box}
+    .panel{background:var(--ui-bg);border:1px solid var(--ui-border);border-radius:14px;padding:14px;display:grid;gap:12px;align-content:start;overflow:hidden}
+    .panel h2{font-size:14px;margin:0 0 4px;font-weight:700}
+    .control{display:grid;gap:8px}
+    .control label{font-size:12px;opacity:.85}
+    .control textarea,.control input[type=number],.control input[type=range],.control input[type=color]{width:100%}
+    .control textarea{min-height:90px;resize:vertical;background:#ffffff;color:var(--ui-fg);border:1px solid var(--ui-border);border-radius:10px;padding:10px;box-sizing:border-box;max-width:100%;font:600 13px/1.5 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial}
+    .row{display:flex;gap:8px;align-items:center}
+    .row>*{flex:1}
+    .btn{cursor:pointer;user-select:none;background:var(--ui-bg);border:1px solid var(--ui-border);color:var(--ui-fg);border-radius:12px;padding:10px 12px;font-weight:600;transition:transform .04s ease,background .15s ease,border-color .15s ease}
+    .btn:hover{background:#f3f4f6;border-color:#cbd5e1}
+    .btn:active{transform:translateY(1px) scale(.997)}
+    .btn.accent{background:var(--ui-soft);border-color:var(--ui-accent);box-shadow:0 0 0 1px rgba(37,99,235,.15) inset}
+    .btn.selected{border-color:var(--ui-accent);box-shadow:0 0 0 1px rgba(37,99,235,.15) inset}
+    .stage{display:grid;align-content:start;gap:12px}
+    .canvas-wrap{background:#ffffff;border-radius:16px;overflow:hidden;border:2px dashed var(--ui-border);width:var(--canvas-w);height:var(--canvas-h);box-shadow:0 10px 30px rgba(0,0,0,.08)}
+    .tips{font-size:12px;opacity:.7}
+    footer{padding:10px 16px 20px;opacity:.7;font-size:12px}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Text preview 1200×770</h1>
+  </header>
+
+  <div class="wrap">
+    <aside class="panel">
+      <h2>Background</h2>
+      <div class="control">
+        <label>Background color</label>
+        <input id="bgColor" type="color" value="#ffffff" />
+      </div>
+
+      <h2>Text</h2>
+      <div class="control">
+        <label>Enter text (multiple lines allowed)</label>
+        <textarea id="textInput" placeholder="Your headline across multiple lines"></textarea>
+      </div>
+      <div class="control row">
+        <div>
+          <label>Size (pt) — minimum 70</label>
+          <input id="fontSize" type="range" min="70" max="200" step="1" value="70" />
+        </div>
+        <div style="flex:0 0 84px">
+          <label>&nbsp;</label>
+          <input id="fontSizeNum" type="number" min="70" max="200" step="1" value="70" />
+        </div>
+      </div>
+      <div class="control row">
+        <div>
+          <label>Line height (multiplier)</label>
+          <input id="lineHeight" type="range" min="0.80" max="2.00" step="0.01" value="1.14" />
+        </div>
+        <div style="flex:0 0 84px">
+          <label>&nbsp;</label>
+          <input id="lineHeightNum" type="number" min="0.80" max="2.00" step="0.01" value="1.14" />
+        </div>
+      </div>
+
+      <div class="control">
+        <label>Alignment</label>
+        <div class="row" id="alignGroup">
+          <button class="btn" data-align="left" aria-pressed="false" title="Align left">Left</button>
+          <button class="btn selected" data-align="center" aria-pressed="true" title="Align center">Center</button>
+          <button class="btn" data-align="right" aria-pressed="false" title="Align right">Right</button>
+        </div>
+      </div>
+
+      <div class="control">
+        <label>Text color</label>
+        <input id="fontColor" type="color" value="#333333" />
+      </div>
+      <div class="control">
+        <label>Selected text color</label>
+        <input id="selColor" type="color" value="#ffcc00" />
+        <div class="tips">Double‑click the text, select a fragment, then pick a color — it applies to the selection.</div>
+      </div>
+      <div class="control">
+        <button class="btn accent" id="addText">Add text</button>
+      </div>
+
+      <h2>Export</h2>
+      <div class="control row">
+        <button class="btn" id="clearSelection">Clear selection</button>
+        <button class="btn accent" id="downloadPng">Download PNG</button>
+      </div>
+      <div class="tips">Double‑click text to edit. Delete removes the selected block.</div>
+    </aside>
+
+    <main class="stage">
+      <div class="canvas-wrap"><canvas id="c" width="1200" height="770"></canvas></div>
+      <div class="tips">Canvas is exactly 1200×770 px.</div>
+      <div id="exportOut" class="tips" style="display:none;margin-top:8px">
+        <a id="pngLink" href="#" download="template-1200x770.png" style="font-weight:600">Download file (if it didn't auto‑download)</a>
+        <div style="margin-top:8px"><img id="pngPreview" alt="PNG preview" style="max-width:100%;height:auto;border:1px solid var(--ui-border);border-radius:8px;display:block" /></div>
+      </div>
+    </main>
+  </div>
+
+  <footer>Built simple and clear.</footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.0/fabric.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script>
+    // ==== Guards: Fabric availability ====
+    if (!window.fabric || !window.fabric.Canvas) {
+      document.body.insertAdjacentHTML('afterbegin','<div style="position:fixed;left:16px;right:16px;bottom:16px;background:#7f1d1d;color:#fff;padding:10px 12px;border-radius:10px;z-index:9999">Failed to load Fabric.js. Please refresh the page or disable blockers.</div>');
+    }
+
+    // ==== Constants ====
+    const CANVAS_W = 1200, CANVAS_H = 770;
+    const SAFE_W = 900, SAFE_H = 630;
+    const SAFE_X = (CANVAS_W - SAFE_W) / 2, SAFE_Y = (CANVAS_H - SAFE_H) / 2;
+
+    // ==== Canvas ====
+    const canvas = new fabric.Canvas('c', { backgroundColor:'#ffffff', preserveObjectStacking:true });
+
+    // ==== Helpers ====
+    function pxFromPt(pt){ return pt; }
+    function canvasDataURL(){ return canvas.toDataURL({ format:'png', quality:1.0, enableRetinaScaling:false, multiplier:1 }); }
+    function dataURLtoBlob(url){ const parts=url.split(','); const mime=parts[0].match(/:(.*?);/)[1]; const bstr=atob(parts[1]); let n=bstr.length; const u8=new Uint8Array(n); while(n--) u8[n]=bstr.charCodeAt(n); return new Blob([u8], {type:mime}); }
+    function showExportUI(url){ const link=document.getElementById('pngLink'); const preview=document.getElementById('pngPreview'); const out=document.getElementById('exportOut'); if(link){ link.href=url; link.setAttribute('download','template-1200x770.png'); } if(preview){ preview.src=url; } if(out){ out.style.display='block'; } }
+    function currentFontFamily(){
+      return 'Blogger Sans, "Roboto Condensed", Roboto, system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif';
+    }
+
+    // ==== Safe area (visual only + masks) ====
+    let __safeFrame = null;
+    let __masks = [];
+    function drawSafeFrame(){
+      if (__safeFrame) { try { canvas.remove(__safeFrame); } catch(_) {} __safeFrame = null; }
+      __safeFrame = new fabric.Rect({
+        left: SAFE_X, top: SAFE_Y, width: SAFE_W, height: SAFE_H,
+        fill: 'rgba(0,0,0,0)', stroke: '#64748b', strokeDashArray: [8,6], strokeWidth: 2,
+        selectable: false, evented: false, hoverCursor: 'default',
+        excludeFromExport: true, name: 'safeFrame', hasBorders: false, hasControls: false
+      });
+      canvas.add(__safeFrame); canvas.sendToBack(__safeFrame); canvas.requestRenderAll();
+    }
+    function clearMasks(){
+      if (__masks && __masks.length){ __masks.forEach(m=>{ try{ canvas.remove(m); }catch(_){} }); __masks=[]; }
+    }
+    // keep masks always above content so bottom is hidden
+    function bringMasksToFront(){
+      if (!__masks || !__masks.length) return;
+      __masks.forEach(m=> canvas.bringToFront(m));
+      if (__safeFrame) canvas.bringToFront(__safeFrame);
+    }
+    function drawMasks(){
+      clearMasks();
+      const fill = canvas.backgroundColor || '#ffffff';
+      const base = { fill, selectable:false, evented:false, excludeFromExport:true, name:'safeMask', objectCaching:false, strokeWidth:0 };
+      // Overlap masks by 1px to avoid AA seams on devicePixelRatio
+      const topMask    = new fabric.Rect({ left:0, top:0, width:CANVAS_W, height: Math.ceil(SAFE_Y)+1, ...base });
+      const bottomTop  = Math.floor(SAFE_Y + SAFE_H) - 1;
+      const bottomMask = new fabric.Rect({ left:0, top: bottomTop, width:CANVAS_W, height: (CANVAS_H - bottomTop), ...base });
+      const leftMask   = new fabric.Rect({ left:0, top:SAFE_Y, width: Math.ceil(SAFE_X)+1, height:SAFE_H, ...base });
+      const rightLeft  = Math.floor(SAFE_X + SAFE_W) - 1;
+      const rightMask  = new fabric.Rect({ left: rightLeft, top:SAFE_Y, width: (CANVAS_W - rightLeft), height:SAFE_H, ...base });
+      __masks = [topMask,bottomMask,leftMask,rightMask];
+      __masks.forEach(m=>canvas.add(m));
+      bringMasksToFront();
+      canvas.requestRenderAll();
+    }
+
+    // ---- Core layout helpers ----
+    function reflow(obj){ if (!obj) return; if (typeof obj._initDimensions === 'function') obj._initDimensions(); else if (typeof obj.initDimensions === 'function') obj.initDimensions(); obj.setCoords(); }
+
+    // ---- Clamp rules ----
+    function clampToSafe(obj){
+      if (!obj) return;
+      if (obj.type === 'textbox') {
+        if (obj.width > SAFE_W) { obj.set({ width: SAFE_W }); reflow(obj); }
+        const right = SAFE_X + SAFE_W;
+        if (obj.left < SAFE_X) obj.left = SAFE_X;
+        if (obj.left + obj.width > right) obj.left = Math.max(SAFE_X, right - obj.width);
+        // vertical: lock to top edge, allow bottom to overflow (masked)
+        if (obj.top < SAFE_Y) obj.top = SAFE_Y;
+        obj.setCoords();
+        return;
+      }
+      const br = obj.getBoundingRect(true, true);
+      const right = SAFE_X + SAFE_W;
+      const bottom = SAFE_Y + SAFE_H;
+      if (br.left < SAFE_X) obj.left += (SAFE_X - br.left);
+      if (br.top < SAFE_Y) obj.top += (SAFE_Y - br.top);
+      if (br.left + br.width > right) obj.left -= (br.left + br.width - right);
+      if (br.top + br.height > bottom) obj.top -= (br.top + br.height - bottom);
+      obj.setCoords();
+    }
+
+    // Apply clamping widely
+    canvas.on('object:moving',   (e)=>{ clampToSafe(e.target); canvas.requestRenderAll(); });
+    canvas.on('object:modified', (e)=>{ clampToSafe(e.target); canvas.requestRenderAll(); });
+    canvas.on('object:scaled',   (e)=>{ clampToSafe(e.target); canvas.requestRenderAll(); });
+
+    // ---- Fit & align ----
+    function fitTextboxToSafe(tb){
+      if (!tb || tb.type !== 'textbox') return;
+      if (tb.width > SAFE_W) tb.set({ width: SAFE_W });
+      reflow(tb);
+      const minSize = 70; let guard = 0;
+      while (tb.height > SAFE_H && tb.fontSize > minSize && guard < 400) { tb.set('fontSize', tb.fontSize - 1); reflow(tb); guard++; }
+      if (tb.top < SAFE_Y) tb.top = SAFE_Y; // anchor to top
+    }
+
+    canvas.on('text:changed', (e)=> { const t=e.target; fitTextboxToSafe(t); positionByAlign(t); clampToSafe(t); });
+
+    function applySideOnlyControls(obj){
+      if (!obj) return;
+      obj.setControlsVisibility({ tl:false, tr:false, bl:false, br:false, mt:false, mb:false, mtr:false, ml:true, mr:true });
+      const hide = ['tl','tr','bl','br','mt','mb','mtr']; const show = ['ml','mr'];
+      if (obj.controls) { hide.forEach(k=>{ if (obj.controls[k]) obj.controls[k].visible = false; }); show.forEach(k=>{ if (obj.controls[k]) obj.controls[k].visible = true; }); }
+      obj.lockScalingY = true; obj.centeredScaling = false;
+    }
+
+    function positionByAlign(tb){
+      if (!tb || tb.type!=='textbox') return;
+      const safeRight = SAFE_X + SAFE_W;
+      if (tb.textAlign === 'left') tb.left = SAFE_X;
+      else if (tb.textAlign === 'center') tb.left = SAFE_X + (SAFE_W - tb.width) / 2;
+      else if (tb.textAlign === 'right') tb.left = safeRight - tb.width;
+      if (tb.left < SAFE_X) tb.left = SAFE_X;
+      if (tb.left + tb.width > safeRight) tb.left = safeRight - tb.width;
+    }
+
+    function enforceWithinSafe(tb){ if (!tb) return; const safeRight = SAFE_X + SAFE_W; if (tb.left < SAFE_X) tb.left = SAFE_X; if (tb.left + tb.width > safeRight) tb.left = safeRight - tb.width; }
+
+    canvas.on('selection:created', (e)=>{ const o = e.selected && e.selected[0]; if(o) { applySideOnlyControls(o); } });
+    canvas.on('selection:updated', (e)=>{ const o = e.selected && e.selected[0]; if(o) { applySideOnlyControls(o); } });
+    canvas.on('object:added',   (e)=>{ const o = e.target; if(o && o.type==='textbox'){ applySideOnlyControls(o); clampToSafe(o); } bringMasksToFront(); });
+
+    canvas.on('object:scaling', (e)=>{
+      const t = e.target; if (!(t && t.type === 'textbox')) return;
+      const tr = e.transform || {}; const corner = tr.corner; // 'ml' | 'mr'
+      t.scaleY = 1; const safeRight = SAFE_X + SAFE_W;
+      if (!t.__scaling){ t.__scaling = true; t.__startLeft = t.left; t.__startWidth = t.width; t.__startRight = t.left + t.width; }
+      let newW = t.__startWidth * (t.scaleX || 1);
+      const MIN_W = 200; if (newW < MIN_W) newW = MIN_W; if (newW > SAFE_W) newW = SAFE_W;
+      if (corner === 'ml') { const maxW = t.__startRight - SAFE_X; if (newW > maxW) newW = maxW; const newLeft = t.__startRight - newW; t.set({ left: newLeft, width: newW, scaleX: 1 }); }
+      else { const maxW = (safeRight - t.__startLeft); if (newW > maxW) newW = maxW; t.set({ left: t.__startLeft, width: newW, scaleX: 1 }); }
+      reflow(t); fitTextboxToSafe(t); enforceWithinSafe(t); clampToSafe(t); canvas.requestRenderAll();
+    });
+    canvas.on('object:scaled', (e)=>{ const t=e.target; if(t){ delete t.__scaling; delete t.__startLeft; delete t.__startWidth; delete t.__startRight; clampToSafe(t); canvas.requestRenderAll(); }});
+
+    // ==== Fonts detect ====
+    let bloggerOk = false; function defaultFontWeight(){ return bloggerOk ? '500' : '400'; }
+    if (document.fonts && document.fonts.load) {
+      Promise.race([
+        document.fonts.load('500 32px "Blogger Sans"'),
+        new Promise(res => setTimeout(res, 1500))
+      ]).then(() => {
+        try { bloggerOk = document.fonts.check('500 12px "Blogger Sans"'); } catch(_) { bloggerOk = false; }
+        if (bloggerOk) {
+          canvas.getObjects().filter(o=>o.type==='i-text'||o.type==='textbox').forEach(it => { it.set({ fontFamily: currentFontFamily(), fontWeight: '500' }); });
+          canvas.requestRenderAll();
+        }
+      });
+    }
+
+    // ==== UI wiring ====
+    const bgColor = document.getElementById('bgColor');
+    const textInput = document.getElementById('textInput');
+    const fontSizeRange = document.getElementById('fontSize');
+    const fontSizeNum = document.getElementById('fontSizeNum');
+    const fontColor = document.getElementById('fontColor');
+    const selColor = document.getElementById('selColor');
+    const lineHeightRange = document.getElementById('lineHeight');
+    const lineHeightNum = document.getElementById('lineHeightNum');
+    const alignGroup = document.getElementById('alignGroup');
+
+    let currentAlign = 'center';
+    function updateAlignButtons(a){ if(!alignGroup) return; alignGroup.querySelectorAll('[data-align]').forEach(btn=>{ const on = btn.dataset.align===a; btn.classList.toggle('selected', on); btn.setAttribute('aria-pressed', on? 'true':'false'); }); }
+    function applyAlignmentToActive(a){
+      const obj = canvas.getActiveObject();
+      if (obj && (obj.type==='i-text' || obj.type==='textbox')){
+        obj.set({ textAlign:a });
+        positionByAlign(obj);
+        clampToSafe(obj);
+        canvas.requestRenderAll();
+      }
+    }
+    if (alignGroup) alignGroup.addEventListener('click', (e)=>{ const btn = e.target.closest('[data-align]'); if(!btn) return; currentAlign = btn.dataset.align; updateAlignButtons(currentAlign); applyAlignmentToActive(currentAlign); });
+    updateAlignButtons(currentAlign);
+
+    const DEFAULT_LH = 80/70; 
+    function syncFontSize(v){ fontSizeRange.value=v; fontSizeNum.value=v; }
+    function syncLineHeight(v){ const clamped = Math.max(0.8, Math.min(2.0, parseFloat(v)||DEFAULT_LH)); lineHeightRange.value = clamped.toFixed(2); lineHeightNum.value = clamped.toFixed(2); return clamped; }
+
+    canvas.setBackgroundColor(bgColor.value, canvas.requestRenderAll.bind(canvas));
+    bgColor.addEventListener('input', ()=>{ canvas.setBackgroundColor(bgColor.value, canvas.requestRenderAll.bind(canvas)); drawMasks(); });
+
+    fontSizeRange.addEventListener('input', (e)=>{ const v = Math.max(70, parseInt(e.target.value||'70',10)); syncFontSize(v); const obj = canvas.getActiveObject(); if (obj && (obj.type==='i-text' || obj.type==='textbox')){ obj.set('fontSize', pxFromPt(v)); fitTextboxToSafe(obj); positionByAlign(obj); canvas.requestRenderAll(); } });
+    fontSizeNum.addEventListener('input', (e)=>{ let v = parseInt(e.target.value||'70',10); if (isNaN(v)||v<70) v=70; if (v>200) v=200; syncFontSize(v); const obj = canvas.getActiveObject(); if (obj && (obj.type==='i-text' || obj.type==='textbox')){ obj.set('fontSize', pxFromPt(v)); fitTextboxToSafe(obj); positionByAlign(obj); canvas.requestRenderAll(); } });
+
+    lineHeightRange.addEventListener('input', (e)=>{ const v = syncLineHeight(e.target.value); const obj = canvas.getActiveObject(); if (obj && (obj.type==='i-text' || obj.type==='textbox')){ obj.set('lineHeight', v); fitTextboxToSafe(obj); positionByAlign(obj); canvas.requestRenderAll(); } });
+    lineHeightNum.addEventListener('input', (e)=>{ const v = syncLineHeight(e.target.value); const obj = canvas.getActiveObject(); if (obj && (obj.type==='i-text' || obj.type==='textbox')){ obj.set('lineHeight', v); fitTextboxToSafe(obj); positionByAlign(obj); canvas.requestRenderAll(); } });
+
+    function applyPreviewScale(pct){ const wrap = document.querySelector('.canvas-wrap'); if (wrap){ wrap.style.width  = 'var(--canvas-w)'; wrap.style.height = 'var(--canvas-h)'; } }
+    applyPreviewScale(100);
+
+    const addBtn = document.getElementById('addText');
+    function addTextBlock(){
+      const content = textInput.value.trim() || 'Your text';
+      const sizePt = Math.max(70, parseInt(fontSizeNum.value,10)||70);
+      const lh = parseFloat(lineHeightNum.value)||DEFAULT_LH;
+      const itext = new fabric.Textbox(content, {
+        left: SAFE_X, top: SAFE_Y + 20, originX:'left', textAlign:currentAlign, centeredScaling:false,
+        width: SAFE_W,
+        fill: fontColor.value,
+        fontFamily: currentFontFamily(),
+        fontWeight: defaultFontWeight(),
+        fontSize: pxFromPt(sizePt),
+        lineHeight: lh,
+        cornerColor:'#2563eb', borderColor:'#2563eb', cornerStyle:'circle', editable:true,
+        lockScalingX:false, lockScalingY:true, lockRotation:true
+      });
+      canvas.add(itext); fitTextboxToSafe(itext); positionByAlign(itext); applySideOnlyControls(itext); clampToSafe(itext); canvas.setActiveObject(itext); canvas.requestRenderAll();
+    }
+    if (addBtn) addBtn.addEventListener('click', ()=>{ addTextBlock(); bringMasksToFront(); });
+
+    fontColor.addEventListener('input', ()=>{ const obj = canvas.getActiveObject(); if (obj && (obj.type==='i-text' || obj.type==='textbox')){ obj.set('fill', fontColor.value); canvas.requestRenderAll(); } });
+
+    function applySelectionColor(){ const obj = canvas.getActiveObject(); if (!(obj && (obj.type==='i-text' || obj.type==='textbox') && obj.isEditing)) return; const start = obj.selectionStart || 0; const end = obj.selectionEnd || 0; if (end > start){ obj.setSelectionStyles({ fill: selColor.value }, start, end); obj.dirty = true; canvas.requestRenderAll(); } }
+    if (selColor) selColor.addEventListener('input', applySelectionColor);
+
+    function clearSelection(){ const obj = canvas.getActiveObject(); if (obj && (obj.type==='i-text' || obj.type==='textbox') && obj.isEditing) { obj.exitEditing(); } canvas.discardActiveObject(); canvas.requestRenderAll(); }
+    const clearBtn = document.getElementById('clearSelection'); if (clearBtn) clearBtn.onclick = clearSelection;
+
+    document.addEventListener('keydown', (ev)=>{ if (ev.key === 'Escape') clearSelection(); });
+
+    document.getElementById('downloadPng').onclick = async () => {
+      // hide only the dashed frame; keep masks visible to clip content
+      const wasFrame = __safeFrame ? __safeFrame.visible : null;
+      if (__safeFrame) __safeFrame.visible = false;
+
+      // force a full render before snapshot (avoid stale colors)
+      canvas.renderAll();
+      await new Promise(res => requestAnimationFrame(res));
+
+      const dataURL = canvasDataURL();
+      showExportUI(dataURL);
+      window.parent.reportUsageExport?.();
+
+      // Try auto-download except on iOS/Safari
+      const ua = navigator.userAgent;
+      const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isSafari = /^((?!chrome|android).)*safari/i.test(ua);
+      if (!(isIOS || isSafari)) {
+        try {
+          const blob = dataURLtoBlob(dataURL);
+          const objUrl = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = objUrl;
+          a.download = 'template-1200x770.png';
+          a.rel = 'noopener';
+          a.style.display = 'none';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(()=> URL.revokeObjectURL(objUrl), 0);
+        } catch (e) {
+          console.warn('Auto-download failed, use the visible link instead.', e);
+        }
+      } else {
+        // Safari/iOS fallback — open image in a new tab
+        const win = window.open('', '_blank');
+        if (win) {
+          win.document.title = 'template-1200x770.png';
+          win.document.body.style.margin = '0';
+          const img = new Image();
+          img.src = dataURL;
+          img.style.maxWidth = '100%';
+          img.style.height = 'auto';
+          win.document.body.appendChild(img);
+        }
+      }
+
+      // restore frame visibility
+      if (__safeFrame && wasFrame !== null) __safeFrame.visible = wasFrame;
+      canvas.renderAll();
+    };
+
+    document.addEventListener('keydown',(ev)=>{ const tag=ev.target&&ev.target.tagName; const typing=(tag==='INPUT'||tag==='TEXTAREA'||(ev.target&&ev.target.isContentEditable)); if (ev.key!=='Delete'&&ev.key!=='Backspace') return; if (typing) return; const obj=canvas.getActiveObject(); if(!obj) return; if(obj.type==='i-text'&&obj.isEditing) return; canvas.remove(obj); canvas.requestRenderAll(); });
+
+    // Draw the safe frame & masks now that everything is initialized
+    drawSafeFrame();
+    drawMasks();
+
+    // ===== Self-tests (console) =====
+    (function selfTests(){
+      const results = [];
+      const t = (name, fn) => { try { fn(); console.info('✅', name); results.push([name,true]); } catch(e) { console.error('❌', name, e); results.push([name,false,e]); } };
+
+      t('Fabric loaded', ()=>{ if(!window.fabric||!fabric.Canvas) throw new Error('fabric missing'); });
+      t('Canvas size 1200×770', ()=>{ if(canvas.getWidth()!==1200||canvas.getHeight()!==770) throw new Error('wrong size'); });
+      t('Safe frame exists & non-interactive', ()=>{
+        const sf = canvas.getObjects().find(o=>o.name==='safeFrame');
+        if (!sf) throw new Error('safeFrame not found');
+        if (sf.selectable || sf.evented) throw new Error('safeFrame should not be interactive');
+      });
+      t('Clamp textbox movement (hard bounds except bottom mask)', ()=>{
+        const tb = new fabric.Textbox('test', { left: SAFE_X-100, top: SAFE_Y-100, width: SAFE_W+200, fontSize:70 });
+        canvas.add(tb);
+        clampToSafe(tb);
+        if (tb.width > SAFE_W) throw new Error('width overflow');
+        if (tb.left < SAFE_X) throw new Error('left underflow');
+        if (tb.top < SAFE_Y) throw new Error('top underflow');
+        if (tb.left + tb.width > SAFE_X + SAFE_W) throw new Error('right overflow');
+        // bottom is allowed to overflow visually (masked)
+        canvas.remove(tb);
+      });
+      t('Side-only controls applied on add', ()=>{
+        const tb = new fabric.Textbox('xx', { left: SAFE_X, top: SAFE_Y, width: 400, fontSize:70 });
+        canvas.add(tb); applySideOnlyControls(tb);
+        const vis = tb.controls;
+        if (!vis || !vis.ml || !vis.mr) throw new Error('ml/mr controls missing');
+        if ((vis.tl && vis.tl.visible) || (vis.tr && vis.tr.visible) || (vis.bl && vis.bl.visible) || (vis.br && vis.br.visible)) throw new Error('corner controls should be hidden');
+        if ((vis.mt && vis.mt.visible) || (vis.mb && vis.mb.visible) || (vis.mtr && vis.mtr.visible)) throw new Error('mid/corner rotation controls should be hidden');
+        if (vis.ml.visible !== true || vis.mr.visible !== true) throw new Error('side handles should be visible');
+        canvas.remove(tb);
+      });
+      t('fitTextboxToSafe reduces height if needed', ()=>{
+        const tb = new fabric.Textbox('line1\nline2\nline3\nline4\nline5\nline6', { left: SAFE_X, top: SAFE_Y, width: SAFE_W, fontSize:200, lineHeight:1.1 });
+        canvas.add(tb); const hBefore = tb.height; fitTextboxToSafe(tb); const hAfter = tb.height; if (hAfter > hBefore) throw new Error('height did not reduce'); canvas.remove(tb);
+      });
+
+      if (results.some(r=>!r[1])) {
+        const fails = results.filter(r=>!r[1]).map(r=>r[0]).join(', ');
+        document.body.insertAdjacentHTML('afterbegin','<div style="position:fixed;left:16px;right:16px;bottom:16px;background:#7f1d1d;color:#fff;padding:10px 12px;border-radius:10px;z-index:9999">Self-tests: failures in '+fails+'. Open console (F12) for details.</div>');
+      }
+    })();
+  </script>
+</body>
+</html>
+
+  </template>
+  <template id="tpl-col">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Preview Collage Maker (1200×770)</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.cdnfonts.com/css/blogger-sans" rel="stylesheet" />
+<style>
+  :root { --ui-bg:#fff; --ui-fg:#0f172a; --ui-accent:#2563eb; --ui-border:#e5e7eb; --ui-soft:#f8fafc; --ui-danger:#b91c1c; --ui-danger-bg:#fef2f2; }
+  html,body{height:100%;margin:0;background:var(--ui-soft);font-family:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:var(--ui-fg);font-size:13px;line-height:1.5}
+  h1,h2,h3{margin:0;font-weight:600}
+  h1{font-size:16px;opacity:.95}
+  h2{font-size:14px;margin-bottom:4px}
+  h3{font-size:13px;margin-top:8px}
+  label{font-size:12px;opacity:.85}
+  input,button,textarea{font-family:inherit;font-size:13px}
+  textarea{resize:vertical;border:1px solid var(--ui-border);border-radius:8px;padding:6px;box-sizing:border-box;width:100%}
+  .btn{cursor:pointer;user-select:none;background:var(--ui-bg);border:1px solid var(--ui-border);color:var(--ui-fg);border-radius:10px;padding:8px 10px;font-weight:500;transition:all .15s ease}
+  .btn:hover{background:#f3f4f6;border-color:#cbd5e1}
+  .btn:active{transform:translateY(1px) scale(.997)}
+  .btn.selected{border-color:var(--ui-accent);box-shadow:0 0 0 1px rgba(37,99,235,.15) inset}
+  .btn.danger{color:var(--ui-danger);border-color:#fecaca;background:var(--ui-danger-bg)}
+  .btn:disabled{opacity:.5;pointer-events:none}
+  .panel{background:var(--ui-bg);border:1px solid var(--ui-border);border-radius:14px;padding:14px;display:grid;gap:10px;align-content:start}
+  .control{display:grid;gap:6px}
+  .row{display:flex;gap:8px;align-items:center}
+  .control input[type=color], .control input[type=text], .control input[type=number]{width:100%;border:1px solid var(--ui-border);border-radius:8px;padding:4px 6px;box-sizing:border-box}
+  input[type=file].hidden{position:absolute !important;left:-99999px !important;opacity:0 !important;width:1px !important;height:1px !important;pointer-events:none !important;}
+  .tips{font-size:11px;opacity:.7}
+  .num{width:82px}
+  canvas{background:#eee;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.15);width:100%;height:auto;display:block}
+  main{display:grid;grid-template-columns:320px 1fr;gap:16px;padding:16px;box-sizing:border-box}
+  header{padding:12px 18px;background:var(--ui-bg);border-bottom:1px solid var(--ui-border);display:flex;align-items:center;gap:12px}
+  footer{padding:10px 16px 20px;opacity:.7;font-size:11px}
+  .preview-shell{background:var(--ui-soft);padding:10px;border-radius:14px;border:1px solid var(--ui-border);overflow:auto}
+  .preview-box{width:1020px;max-width:100%}
+</style>
+</head>
+<body>
+  <header><h1>Preview Collage Maker (1200×770)</h1></header>
+  <main>
+    <aside class="panel">
+      <h2>Settings</h2>
+      <div class="control">
+        <label>Layout</label>
+        <div id="layout-options" class="row">
+          <button data-layout="2" class="btn selected">2 Photos</button>
+          <button data-layout="3" class="btn">3 Photos</button>
+          <button data-layout="4" class="btn">4 Photos</button>
+        </div>
+      </div>
+      <div class="control">
+        <label>Divider Color (10px)</label>
+        <input id="divider-color" type="color" value="#ffffff" />
+      </div>
+      <div id="mid-color-wrapper" class="control" style="display:none">
+        <label>Middle divider color (4 photos)</label>
+        <input id="divider-color-mid" type="color" value="#ffffff" />
+      </div>
+      <div class="control">
+        <label>Divider Angle</label>
+        <div id="angle-options" class="row">
+          <button data-angle="0" class="btn selected">0°</button>
+          <button data-angle="15" class="btn">+15°</button>
+          <button data-angle="-15" class="btn">-15°</button>
+        </div>
+      </div>
+      <div class="tips">
+  <strong>Tips:</strong>
+  <ul>
+    <li>Drag the white divider on the canvas to move it (works for all layouts).</li>
+    <li>Zoom in and out using the mouse wheel.</li>
+    <li>Drag with the mouse to move image and text.</li>
+  </ul>
+</div>
+
+      <h3>Photos</h3>
+      <div class="row">
+        <button id="clear-all" class="btn danger">🗑️ Clear all photos</button>
+      </div>
+      <div id="upload-inputs" style="display:grid;gap:8px"></div>
+
+      <h3>Text</h3>
+      <button id="add-text" class="btn" style="background:var(--ui-accent);color:#fff">+ Add Text</button>
+      <div id="text-controls" style="display:grid;gap:8px"></div>
+    </aside>
+
+    <section>
+      <h2>Preview</h2>
+      <div class="preview-shell"><div id="stage-wrap" class="preview-box"><canvas id="stage" width="1200" height="770"></canvas></div></div>
+      <p class="tips">⚠️IMPORTANT! Make sure all text and important parts of the image are inside the safe zone (red border).</p>
+      <div class="row" style="margin-top:8px">
+        <button id="download" class="btn" style="background:#16a34a;color:#fff">Download PNG</button>
+        <button id="show-previews" class="btn" style="background:#16a34a;color:#fff">Show all previews</button>
+      </div>
+      <div id="previews" style="display:none;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">
+        <figure style="text-align:center"><canvas id="cv-google" width="900" height="770" style="width:100%;border-radius:12px;border:1px dashed var(--ui-border)"></canvas><figcaption class="small">Google</figcaption></figure>
+        <figure style="text-align:center"><canvas id="cv-facebook" width="1200" height="630" style="width:100%;border-radius:12px;border:1px dashed var(--ui-border)"></canvas><figcaption class="small">Facebook, website</figcaption></figure>
+      </div>
+    </section>
+  </main>
+  <footer>Built clean and minimal.</footer>
+<script>
+// ====== Constants & State ======
+const W=1200,H=770,DIV_W=10; const MIN_SCALE=0.2, MAX_SCALE=6; const PAD=0; // image panels cover full area
+const state={ layout:2, angle:0, dividerColor:'#ffffff', midDividerColor:'#ffffff', divCenters:[0.5], slots:{}, texts:[], nextTextId:1, exporting:false, safe:{w:900,h:630,color:'#ff0000', label:'SAVE ZONE'} };
+
+// ====== DOM ======
+const cvs=document.getElementById('stage'); const ctx=cvs.getContext('2d');
+const uploadWrap=document.getElementById('upload-inputs'); const textWrap=document.getElementById('text-controls');
+
+// ====== Helpers ======
+function lineXAtY(xc,y,a){ const t=Math.tan(a*Math.PI/180); return xc + t*(y - H/2); }
+function dividerEdges(xc,a,w){ const xt=lineXAtY(xc,0,a), xb=lineXAtY(xc,H,a), hw=w/2; return {leftTop:xt-hw,leftBot:xb-hw,rightTop:xt+hw,rightBot:xb+hw}; }
+function clear(){ ctx.clearRect(0,0,W,H); }
+function roundRect(x,y,w,h,r){ const rr=Math.min(r,w/2,h/2); ctx.beginPath(); ctx.moveTo(x+rr,y); ctx.arcTo(x+w,y,x+w,y+h,rr); ctx.arcTo(x+w,y+h,x,y+h,rr); ctx.arcTo(x,y+h,x,y,rr); ctx.arcTo(x,y,x+w,y,rr); ctx.closePath(); }
+function clamp(v,min,max){ return Math.min(max, Math.max(min, v)); }
+function parseNumLocale(v){ if(typeof v==='number') return v; if(!v) return NaN; return parseFloat(String(v).replace(',', '.')); }
+
+// ====== Init ======
+function initSlots(n){ const next={}; for(let i=0;i<n;i++){ const id=`slot-${i}`; next[id]=state.slots[id]||{img:null,url:null,scale:1,tx:0,ty:0,ready:false}; } state.slots=next; renderUploadInputs(); }
+function initDividers(n){ const need=n-1; if(state.divCenters.length!==need){ const arr=[]; for(let k=1;k<=need;k++) arr.push(k/n); state.divCenters=arr; } }
+
+function renderUploadInputs(){
+  uploadWrap.innerHTML='';
+  for(let i=0;i<state.layout;i++){
+    const id=`slot-${i}`; const s=state.slots[id]||{};
+    const row=document.createElement('div'); row.className='row';
+    row.innerHTML=`<span style="font-weight:600;color:#334155;width:64px;flex:0 0 64px">Photo ${i+1}:</span>
+      <label class='btn' style='flex:1;display:inline-flex;justify-content:center;align-items:center;background:#eef2ff;border-color:#6366f1;color:#3730a3'>
+        Upload
+        <input type='file' accept='image/*' class='hidden' data-slot='${id}' aria-label='Upload photo ${i+1}'>
+      </label>
+      <button class='btn danger' data-remove='${id}' ${!s.ready? 'disabled':''}>Remove</button>`;
+    uploadWrap.appendChild(row);
+  }
+  uploadWrap.querySelectorAll("input[type=file]").forEach(inp=> inp.addEventListener('change',onFile));
+  uploadWrap.querySelectorAll('[data-remove]').forEach(btn=> btn.addEventListener('click', e=>{ const sid=e.currentTarget.getAttribute('data-remove'); removePhoto(sid); }));
+}
+
+function onFile(e){ const f=e.target.files[0]; if(!f) return; const id=e.target.dataset.slot; const r=new FileReader(); r.onload=ev=>{ const img=new Image(); img.onload=()=>{ const s=state.slots[id]; s.img=img; s.url=ev.target.result; const approxW=W/state.layout; s.scale=Math.max(approxW/img.width, H/img.height); s.tx=0; s.ty=0; s.ready=true; draw(); renderUploadInputs(); }; img.src=ev.target.result; }; r.readAsDataURL(f); }
+
+function removePhoto(id){ const s=state.slots[id]; if(!s) return; s.img=null; s.url=null; s.scale=1; s.tx=0; s.ty=0; s.ready=false; // also clear the corresponding input if exists
+  const inp = uploadWrap.querySelector(`input[type=file][data-slot="${id}"]`); if(inp) inp.value=''; draw(); renderUploadInputs(); }
+
+// ====== Geometry ======
+function computePanels(){ const polys=[], divs=[]; const n=state.layout; if(n===2){ const x=state.divCenters[0]*W; const e=dividerEdges(x,state.angle,DIV_W); polys.push([{x:0,y:0},{x:Math.max(0,e.leftTop),y:0},{x:Math.max(0,e.leftBot),y:H},{x:0,y:H}]); polys.push([{x:Math.min(W,e.rightTop),y:0},{x:W,y:0},{x:W,y:H},{x:Math.min(W,e.rightBot),y:H}]); divs.push([{x:e.leftTop,y:0},{x:e.rightTop,y:0},{x:e.rightBot,y:H},{x:e.leftBot,y:H}]); }
+  else { const L=[],R=[]; for(let k=0;k<n-1;k++){ const x=state.divCenters[k]*W; const e=dividerEdges(x,state.angle,DIV_W); L[k]={top:e.leftTop,bot:e.leftBot}; R[k]={top:e.rightTop,bot:e.rightBot}; divs.push([{x:e.leftTop,y:0},{x:e.rightTop,y:0},{x:e.rightBot,y:H},{x:e.leftBot,y:H}]); }
+    for(let i=0;i<n;i++){ const l=i===0?{top:0,bot:0}:R[i-1]; const r=i===n-1?{top:W,bot:W}:L[i]; polys.push([{x:Math.max(0,l.top),y:0},{x:Math.min(W,r.top),y:0},{x:Math.min(W,r.bot),y:H},{x:Math.max(0,l.bot),y:H}]); } }
+  return {polys,divs}; }
+
+// ====== Draw ======
+function draw(){ clear(); const {polys,divs}=computePanels();
+  // images
+  for(let i=0;i<polys.length;i++){ const poly=polys[i]; ctx.save(); ctx.beginPath(); poly.forEach((p,j)=> j?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.closePath(); ctx.clip(); const s=state.slots[`slot-${i}`]; if(!s||!s.ready){ ctx.fillStyle=i%2?'#3d3d3d':'#4338ca'; ctx.fillRect(0,0,W,H); } else { const img=s.img; const cx=W/2, cy=H/2; ctx.translate(cx+s.tx, cy+s.ty); ctx.scale(s.scale, s.scale); ctx.translate(-img.width/2, -img.height/2); ctx.drawImage(img,0,0); } ctx.restore(); }
+  // dividers
+  divs.forEach((p, idx)=>{ ctx.fillStyle=(state.layout===4 && idx===1)? state.midDividerColor : state.dividerColor; ctx.beginPath(); p.forEach((q,j)=> j?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.closePath(); ctx.fill(); });
+  // safe zone (always visible in preview)
+  if(!state.exporting){ ctx.save(); ctx.setLineDash([8,6]); ctx.strokeStyle=state.safe.color; ctx.lineWidth=2; const safeW=900, safeH=630; const x=(W-safeW)/2, y=(H-safeH)/2; ctx.strokeRect(x,y,safeW,safeH); ctx.setLineDash([]); ctx.font='700 14px "IBM Plex Sans"'; ctx.fillStyle=state.safe.color; ctx.textAlign='left'; ctx.textBaseline='alphabetic'; ctx.fillText(state.safe.label, x+4, y-6); ctx.restore(); }
+  // texts
+  state.texts.forEach(t=>{ const sizePx=Math.max(70,t.size); const padX=18, padY=16; const lhMul = t.lh || 1.14; ctx.font=`500 ${sizePx}px 'Blogger Sans','Roboto Condensed','IBM Plex Sans',system-ui,sans-serif`; const lines = String(t.text||'').split(/\n/);
+    const metrics = lines.map(line=>{ const m=ctx.measureText(line); return { w: m.width, asc:(m.actualBoundingBoxAscent||sizePx*0.8), desc:(m.actualBoundingBoxDescent||sizePx*0.2) };});
+    const maxW = metrics.length ? Math.max(...metrics.map(m=>m.w)) : 0; const asc = metrics[0]?metrics[0].asc:sizePx*0.8; const desc = metrics[0]?metrics[0].desc:sizePx*0.2; const lineStep = sizePx * lhMul; const totalH = metrics.length? (asc + desc + lineStep*(metrics.length-1)) : (asc+desc);
+    const boxW = maxW + padX*2; const boxH = totalH + padY*2; const x=t.x - boxW/2, y=t.y - boxH/2;
+    ctx.save(); ctx.shadowColor='rgba(0,0,0,.4)'; ctx.shadowBlur=12; ctx.shadowOffsetY=6; ctx.fillStyle=t.plank; roundRect(x,y,boxW,boxH,14); ctx.fill(); ctx.restore();
+    ctx.fillStyle=t.color; ctx.textAlign='center'; ctx.textBaseline='alphabetic'; let baseY = y + padY + asc; lines.forEach((line, idx)=>{ ctx.fillText(line, t.x, baseY + idx*lineStep); }); });
+}
+
+// ====== Hit tests ======
+function pointInPoly(x,y,poly){ let c=false; for(let i=0,j=poly.length-1;i<poly.length;j=i++){ const xi=poly[i].x, yi=poly[i].y, xj=poly[j].x, yj=poly[j].y; const inter=((yi>y)!==(yj>y)) && (x < (xj-xi)*(y-yi)/(yj-yi)+xi); if(inter) c=!c; } return c; }
+function hitImagePanel(x,y){ const {polys}=computePanels(); for(let i=0;i<polys.length;i++) if(pointInPoly(x,y,polys[i])) return i; return -1; }
+function hitDividerIndex(x,y){ const n=state.layout; if(n<2) return -1; for(let k=0;k<n-1;k++){ const xc=state.divCenters[k]*W; const e=dividerEdges(xc,state.angle,DIV_W+20); const poly=[{x:e.leftTop,y:0},{x:e.rightTop,y:0},{x:e.rightBot,y:H},{x:e.leftBot,y:H}]; if(pointInPoly(x,y,poly)) return k; } return -1; }
+function hitTextIndex(x,y){ for(let i=state.texts.length-1;i>=0;i--){ const t=state.texts[i]; const s=Math.max(70,t.size); const lhMul=t.lh||1.26; ctx.font=`500 ${s}px 'Blogger Sans','Roboto Condensed','IBM Plex Sans',system-ui,sans-serif`; const lines=String(t.text||'').split(/\n/); const ms = lines.map(line=>{ const m=ctx.measureText(line); return { w:m.width, asc:(m.actualBoundingBoxAscent||s*0.8), desc:(m.actualBoundingBoxDescent||s*0.2) };}); const maxW = ms.length? Math.max(...ms.map(m=>m.w)) : 0; const asc = ms[0]?ms[0].asc:s*0.8, desc = ms[0]?ms[0].desc:s*0.2; const lineStep=(asc+desc)*lhMul; const totalH = ms.length? (asc+desc + lineStep*(ms.length-1)) : (asc+desc); const padX=18, padY=16; const w=maxW+padX*2, h=totalH+padY*2; const left=t.x-w/2, top=t.y-h/2; if(x>=left&&x<=left+w&&y>=top&&y<=top+h) return i; } return -1; }
+
+// ====== Interactions ======
+let drag=false, dragType=null, target=null, divIdx=-1, dx=0, dy=0;
+cvs.addEventListener('mousedown', e=>{ const r=cvs.getBoundingClientRect(); const sx=W/r.width, sy=H/r.height; const x=(e.clientX-r.left)*sx, y=(e.clientY-r.top)*sy; const ti=hitTextIndex(x,y); if(ti>-1){ drag=true; dragType='text'; target=state.texts[ti]; dx=x-target.x; dy=y-target.y; return; } const di=hitDividerIndex(x,y); if(di>-1){ drag=true; dragType='divider'; divIdx=di; return; } const pi=hitImagePanel(x,y); if(pi>-1){ const s=state.slots[`slot-${pi}`]; if(s&&s.ready){ drag=true; dragType='img'; target=s; dx=x-(W/2+s.tx); dy=y-(H/2+s.ty); } } });
+window.addEventListener('mousemove', e=>{ if(!drag) return; const r=cvs.getBoundingClientRect(); const sx=W/r.width, sy=H/r.height; const x=(e.clientX-r.left)*sx, y=(e.clientY-r.top)*sy; if(dragType==='text' && target){ target.x = x - dx; target.y = y - dy; } else if(dragType==='img' && target){ target.tx = (x - dx) - W/2; target.ty = (y - dy) - H/2; } else if(dragType==='divider' && divIdx>-1){ const a=Math.tan(state.angle*Math.PI/180); let xc = x - a*(y - H/2); const G=40; const i=divIdx; const n=state.layout; const L = i===0 ? 0 : state.divCenters[i-1]*W + G; const R = i===n-2 ? W : state.divCenters[i+1]*W - G; xc = Math.max(L, Math.min(R, xc)); state.divCenters[i] = xc / W; } draw(); });
+window.addEventListener('mouseup', ()=>{ drag=false; dragType=null; target=null; divIdx=-1; });
+
+cvs.addEventListener('wheel', e=>{ e.preventDefault(); const r=cvs.getBoundingClientRect(); const sx=W/r.width, sy=H/r.height; const x=(e.clientX-r.left)*sx, y=(e.clientY-r.top)*sy; const pi=hitImagePanel(x,y); if(pi<0) return; const s=state.slots[`slot-${pi}`]; if(!s||!s.ready) return; const f=Math.exp(-e.deltaY*0.001); const newScale=Math.min(MAX_SCALE, Math.max(MIN_SCALE, s.scale*f)); const wx=x-(W/2+s.tx), wy=y-(H/2+s.ty); const k=newScale/s.scale; s.tx -= wx*(k-1); s.ty -= wy*(k-1); s.scale=newScale; draw(); }, {passive:false});
+
+// ====== UI Controls ======
+const layoutBox=document.getElementById('layout-options');
+layoutBox.addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; state.layout=parseInt(b.dataset.layout,10); initSlots(state.layout); initDividers(state.layout); [...layoutBox.children].forEach(x=> x.classList.remove('selected')); b.classList.add('selected'); toggleMidControl(); draw(); });
+function toggleMidControl(){ const wrap=document.getElementById('mid-color-wrapper'); if(!wrap) return; wrap.style.display = state.layout===4 ? 'grid' : 'none'; const mid=document.getElementById('divider-color-mid'); if(mid) mid.value=state.midDividerColor; }
+
+const angleBox=document.getElementById('angle-options');
+angleBox.addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; state.angle=parseInt(b.dataset.angle,10); [...angleBox.children].forEach(x=> x.classList.remove('selected')); b.classList.add('selected'); draw(); });
+
+document.getElementById('divider-color').addEventListener('input', e=>{ state.dividerColor=e.target.value; draw(); });
+const midColorInput=document.getElementById('divider-color-mid');
+if(midColorInput){ midColorInput.addEventListener('input', e=>{ state.midDividerColor=e.target.value; draw(); }); }
+
+// Text controls
+const addTextBtn=document.getElementById('add-text');
+addTextBtn.addEventListener('click', ()=>{ state.texts.push({ id: state.nextTextId++, text:'new text', color:'#ffffff', plank:'#4c51bf', size:70, lh:1.26, x:W/2, y:H/2 }); renderTextControls(); draw(); });
+
+function bindSizeControls(box, t){
+  const range = box.querySelector('input[type="range"][data-field="size"][data-id="'+t.id+'"]');
+  const num   = box.querySelector('input[type="number"][data-field="size"][data-id="'+t.id+'"]');
+  if(!range||!num) return;
+  const syncFromRange = ()=>{ const v=parseInt(range.value,10)||70; num.value = v; t.size = clamp(v,70,160); draw(); };
+  const syncFromNum = ()=>{ const v=parseInt(num.value,10)||70; range.value = clamp(v,70,160); t.size = clamp(v,70,160); draw(); };
+  range.addEventListener('input', syncFromRange);
+  num.addEventListener('input', syncFromNum);
+  // init
+  range.value = Math.max(70, t.size|0);
+  num.value = Math.max(70, t.size|0);
+}
+
+function bindLhControls(box, t){
+  const range = box.querySelector('input[type="range"][data-field="lh"][data-id="'+t.id+'"]');
+  const num   = box.querySelector('input[type="text"][data-field="lh"][data-id="'+t.id+'"]');
+  if(!range||!num) return;
+  const fmt = (x)=> (Math.round(x*100)/100).toFixed(2).replace('.', ',');
+  const syncFromRange = ()=>{ const v=parseFloat(range.value); t.lh = clamp(v,0.80,2.00); num.value = fmt(t.lh); draw(); };
+  const syncFromNum = ()=>{ const raw = parseNumLocale(num.value); const v = isNaN(raw)? t.lh : raw; t.lh = clamp(v,0.80,2.00); range.value = t.lh.toFixed(2); num.value = fmt(t.lh); draw(); };
+  range.addEventListener('input', syncFromRange);
+  num.addEventListener('input', syncFromNum);
+  // init
+  range.value = (t.lh||1.26).toFixed(2);
+  num.value = fmt(t.lh||1.26);
+}
+
+function renderTextControls(){ textWrap.innerHTML=''; state.texts.forEach(t=>{ const box=document.createElement('div'); box.className='panel'; box.style.padding='10px'; box.style.gap='8px'; box.innerHTML=`
+  <div class='row' style='justify-content:space-between'>
+    <div style='font-weight:600;color:#334155'>Text #${t.id}</div>
+    <button class='btn danger' data-del='${t.id}'>Delete</button>
+  </div>
+  <textarea class='t-input' rows='3' data-field='text' data-id='${t.id}'>${t.text}</textarea>
+  <div class='row'>
+    <div class='control' style='flex:1'>
+      <label>Text color</label>
+      <input type='color' value='${t.color}' data-field='color' data-id='${t.id}' />
+    </div>
+    <div class='control' style='flex:1'>
+      <label>Plank color</label>
+      <input type='color' value='${t.plank}' data-field='plank' data-id='${t.id}' />
+    </div>
+  </div>
+  <div class='control'>
+    <label>Size (pt) — minimum 70</label>
+    <div class='row'>
+      <input type='range' min='70' max='160' step='1' value='${Math.max(70,t.size|0)}' data-field='size' data-id='${t.id}' style='flex:1' />
+      <input type='number' min='70' max='160' step='1' value='${Math.max(70,t.size|0)}' data-field='size' data-id='${t.id}' class='num' />
+    </div>
+  </div>
+  <div class='control'>
+    <label>Line height (multiplier)</label>
+    <div class='row'>
+      <input type='range' min='0.80' max='2.00' step='0.01' value='${(t.lh||1.26).toFixed(2)}' data-field='lh' data-id='${t.id}' style='flex:1' />
+      <input type='text' value='${((t.lh||1.26).toFixed(2)).replace('.',',')}' data-field='lh' data-id='${t.id}' class='num' />
+    </div>
+  </div>`;
+  textWrap.appendChild(box);
+  bindSizeControls(box,t);
+  bindLhControls(box,t);
+  });
+  textWrap.querySelectorAll('input[type=color], textarea').forEach(inp=>{ inp.addEventListener('input', e=>{ const id=parseInt(e.target.dataset.id,10); const t=state.texts.find(el=>el.id===id); if(!t) return; const f=e.target.dataset.field; if(f==='color') t.color=e.target.value; else if(f==='plank') t.plank=e.target.value; else if(f==='text') t.text=e.target.value; draw(); }); });
+  textWrap.querySelectorAll('[data-del]').forEach(btn=> btn.addEventListener('click', e=>{ const id=parseInt(e.target.dataset.del,10); state.texts=state.texts.filter(x=>x.id!==id); renderTextControls(); draw(); }));
+}
+
+// Download (hide safe zone while exporting)
+const dl=document.getElementById('download');
+dl.addEventListener('click', ()=>{ state.exporting=true; draw(); const url=cvs.toDataURL('image/png'); state.exporting=false; draw(); const a=document.createElement('a'); a.download='preview_1200x770.png'; a.href=url; a.click(); window.parent.reportUsageExport?.(); });
+
+// Other previews
+const showBtn=document.getElementById('show-previews');
+const previewsBox=document.getElementById('previews');
+const cvG=document.getElementById('cv-google');
+const cvF=document.getElementById('cv-facebook');
+function renderPreviews(){ if(!cvG||!cvF) return; state.exporting=true; draw(); const gctx=cvG.getContext('2d'); gctx.clearRect(0,0,900,770); const sxG=(W-900)/2; gctx.drawImage(cvs, sxG, 0, 900, 770, 0, 0, 900, 770); const fctx=cvF.getContext('2d'); fctx.clearRect(0,0,1200,630); const syF=(H-630)/2; fctx.drawImage(cvs, 0, syF, 1200, 630, 0, 0, 1200, 630); state.exporting=false; draw(); previewsBox.style.display='grid'; }
+if(showBtn) showBtn.addEventListener('click', renderPreviews);
+
+// Clear all photos
+const clearAllBtn=document.getElementById('clear-all');
+clearAllBtn.addEventListener('click', ()=>{ Object.keys(state.slots).forEach(removePhoto); });
+
+// Fixed preview width ~85%
+const stageWrap=document.getElementById('stage-wrap');
+if(stageWrap){ stageWrap.style.width=Math.round(W*0.85)+'px'; }
+
+// Boot
+initSlots(state.layout); initDividers(state.layout); renderUploadInputs(); renderTextControls(); toggleMidControl(); draw();
+
+// ===== Console self-tests (non-blocking) =====
+(function tests(){
+  try { console.assert(document.title.includes('Preview Collage'), 'title ok'); } catch(e){}
+  try { console.assert(document.getElementById('stage') instanceof HTMLCanvasElement, 'canvas present'); } catch(e){}
+  try { const {polys}=computePanels(); console.assert(polys.length===state.layout, 'panels match layout'); } catch(e){}
+  try { console.assert(Array.isArray(state.texts) && state.texts.length===0, 'initial texts should be empty'); } catch(e){}
+})();
+</script>
+</body>
+</html>
+
+
+  </template>
+
+  <script>
+    window.reportUsageExport = function () {
+      void fetch('https://tools.thesoul.io/api/usage', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-service-key': 'usg_57abad0f07ed43a09fd314c274911f1f'
+        },
+        body: JSON.stringify({ action: 'export' }),
+        keepalive: true
+      }).catch(function () {});
+    };
+
+    const tabs=[['t630','p630','f630','tpl-630'],['t770','p770','f770','tpl-770'],['tcol','pcol','fcol','tpl-col']];
+    function loadIframe(frameId, tplId){
+      const iframe=document.getElementById(frameId);
+      if(!iframe)return; if(iframe.dataset.loaded==='1')return;
+      const tpl=document.getElementById(tplId);
+      if(tpl){
+        if('srcdoc' in iframe) iframe.srcdoc=tpl.innerHTML; else{
+          const blob=new Blob([tpl.innerHTML],{type:'text/html'});
+          iframe.src=URL.createObjectURL(blob);
+        }
+        iframe.dataset.loaded='1';
+      }
+    }
+    function showTab(idx){
+      tabs.forEach((t,i)=>{
+        const [btnId,paneId,frameId,tplId]=t; const on=i===idx;
+        const btn=document.getElementById(btnId);
+        const pane=document.getElementById(paneId);
+        if(btn)btn.setAttribute('aria-selected',on?'true':'false');
+        if(pane)pane.dataset.active=on?'true':'false';
+        if(on)loadIframe(frameId,tplId);
+      });
+      const activeBtn=document.getElementById(tabs[idx][0]); if(activeBtn)activeBtn.focus({preventScroll:true});
+    }
+    document.addEventListener('DOMContentLoaded',()=>{
+      tabs.forEach(([btnId],i)=>{
+        const btn=document.getElementById(btnId);
+        if(btn)btn.addEventListener('click',()=>showTab(i));
+      });
+      showTab(0);
+    });
+  </script>
 </body>
 </html>
